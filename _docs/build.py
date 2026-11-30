@@ -21,6 +21,7 @@ OUT = ROOT / "cascade" / "docs"
 BASE = "https://twitchedd.github.io/cascade/docs/"
 PRO = "https://assetstore.unity.com/packages/slug/394760"
 LITE = "https://assetstore.unity.com/packages/slug/394764"
+LITE_REPO = "https://github.com/twitchedd/cascade-lite"
 
 # Hand-written section appended to llms.txt after the generated page list.
 LLMS_EXAMPLES = """
@@ -153,7 +154,7 @@ TEMPLATE = """<!doctype html>
 <nav class="pager" aria-label="Next and previous page">{pager}</nav>
 </main>
 </div>
-<footer>twitched · Cascade, the animation library for Unity UI Toolkit · <a href="../../">twitchedd.github.io</a></footer>
+<footer>twitched · Cascade, the animation library for Unity UI Toolkit · <a href="https://github.com/twitchedd/cascade-lite">Cascade Lite on GitHub</a> · <a href="../../">twitchedd.github.io</a></footer>
 </body>
 </html>
 """
@@ -228,7 +229,7 @@ def main():
             "> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, "
             "springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code "
             "UI Animator and validated JSON animation sequences. Unity 6000.0+, pure C#, no dependencies. "
-            f"Cascade Lite is free and MIT licensed ({LITE}); Cascade Pro adds springs, stagger, transitions, "
+            f"Cascade Lite is free and MIT licensed ({LITE}; source and git/OpenUPM install: {LITE_REPO}); Cascade Pro adds springs, stagger, transitions, "
             f"interactions, variants, the UI Animator, JSON sequences and effects ({PRO}). "
             "Agent skill: npx skills add twitchedd/cascade-skill", "",
             "Every page below in one plain-text file: https://twitchedd.github.io/llms-full.txt", "", "## Docs", ""]
