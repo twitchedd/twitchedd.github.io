@@ -1,6 +1,6 @@
 # Cascade: animation library for Unity UI Toolkit
 
-> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code UI Animator and validated JSON animation sequences. Unity 6000.0+, pure C#, no dependencies. Cascade Lite is free and MIT licensed (https://assetstore.unity.com/packages/slug/394764); Cascade Pro adds springs, stagger, transitions, interactions, variants, the UI Animator, JSON sequences and effects (https://assetstore.unity.com/packages/slug/394760). Agent skill: npx skills add twitchedd/cascade-skill
+> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code UI Animator and validated JSON animation sequences. Unity 6000.0+, pure C#, no dependencies. Cascade Lite is free and MIT licensed (https://assetstore.unity.com/packages/slug/394764; source and git/OpenUPM install: https://github.com/twitchedd/cascade-lite); Cascade Pro adds springs, stagger, transitions, interactions, variants, the UI Animator, JSON sequences and effects (https://assetstore.unity.com/packages/slug/394760). Agent skill: npx skills add twitchedd/cascade-skill
 
 Every page below in one plain-text file: https://twitchedd.github.io/llms-full.txt
 

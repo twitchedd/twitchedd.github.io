@@ -1,6 +1,6 @@
 # Cascade: animation library for Unity UI Toolkit
 
-> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code UI Animator and validated JSON animation sequences. Unity 6000.0+, pure C#, no dependencies. Cascade Lite is free and MIT licensed (https://assetstore.unity.com/packages/slug/394764); Cascade Pro adds springs, stagger, transitions, interactions, variants, the UI Animator, JSON sequences and effects (https://assetstore.unity.com/packages/slug/394760). Agent skill: npx skills add twitchedd/cascade-skill
+> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code UI Animator and validated JSON animation sequences. Unity 6000.0+, pure C#, no dependencies. Cascade Lite is free and MIT licensed (https://assetstore.unity.com/packages/slug/394764; source and git/OpenUPM install: https://github.com/twitchedd/cascade-lite); Cascade Pro adds springs, stagger, transitions, interactions, variants, the UI Animator, JSON sequences and effects (https://assetstore.unity.com/packages/slug/394760). Agent skill: npx skills add twitchedd/cascade-skill
 
 This file is every page of the Cascade docs as plain Markdown, in reading order, so an assistant can
 load the whole reference in one request. Each page starts with its URL.
@@ -44,7 +44,7 @@ Cascade comes in two tiers. Lite is free and MIT licensed, and covers the tween 
 
 Each page marks Pro-only code with Pro. Everything else works in both.
 
-Get Cascade Lite (free) Get Cascade Pro
+Get Cascade Lite (free) Get Cascade Pro Cascade Lite on GitHub
 
 ## Start
 
@@ -83,6 +83,8 @@ Install the package, open the demo to see every feature running, then animate yo
 1. Add Cascade Lite (free) or Cascade Pro to your assets on the Unity Asset Store.
 2. In Unity, open **Window ▸ Package Manager** and select **My Assets**.
 3. Find Cascade and install it into your project.
+
+**Lite without the Asset Store:** Cascade Lite is also on [GitHub](https://github.com/twitchedd/cascade-lite) and OpenUPM. In Package Manager choose **+ ▸ Install package from git URL** and paste `https://github.com/twitchedd/cascade-lite.git#1.2.1`, or run `openupm add com.twitched.cascade.lite`.
 
 Cascade needs Unity 6000.0 or later and runs on UI Toolkit only.
 
@@ -3318,7 +3320,7 @@ Remove Cascade Lite, then install Cascade Pro. Pro contains everything in Lite w
 
 ### What's the license?
 
-Cascade Lite is MIT licensed. Cascade Pro uses the standard Unity Asset Store license.
+Cascade Lite is MIT licensed, and its source is on [GitHub](https://github.com/twitchedd/cascade-lite), where you can also install it by git URL or OpenUPM. Cascade Pro uses the standard Unity Asset Store license.
 
 ### Which platforms?
 
