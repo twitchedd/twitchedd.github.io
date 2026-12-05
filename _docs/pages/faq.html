@@ -2,7 +2,7 @@ order: 14
 group: Reference
 label: FAQ
 title: Cascade FAQ: Unity UI Toolkit animation library questions
-description: Answers about Cascade for Unity UI Toolkit: Unity versions, uGUI support, Lite vs Pro, upgrading, licensing, platforms, performance, USS transitions, and getting help.
+description: Answers about Cascade for Unity UI Toolkit: Unity versions, uGUI support, Lite vs Pro, upgrading, licensing, platforms, performance, USS transitions, Unity's UI Animation Clips, DOTween and other alternatives, and getting help.
 ---
 <h1>FAQ</h1>
 
@@ -36,6 +36,26 @@ where you can also install it by git URL or OpenUPM. Cascade Pro uses the standa
 <h3 id="uss">Why not just use USS transitions?</h3>
 <p>Use them for hover colors and simple toggles. They can't run steps in order, stagger a list, await the
 end, or spring. <a href="animate-visualelement.html">How to animate a VisualElement</a> compares the options.</p>
+
+<h3 id="unity-clips">Doesn't Unity have UI Toolkit animation built in now?</h3>
+<p>Yes, from Unity 6.7 (experimental in 6.6). You keyframe UI Animation Clips in the Animation window and
+play them with the USS <code>animation-name</code> property. As of December 2026 the 6.7 manual is
+labelled beta. If you're on 6.7 and want hand-keyframed motion, use them. Cascade is for motion written in
+C#: sequences, <code>await</code>, cancelling when an element leaves the panel, reduced motion, and in Pro
+springs, stagger and transitions, on Unity 6.0 and later. See
+<a href="compare-primetween-litmotion.html#what-about-unity-ui-animation-clips">the comparison</a>.</p>
+
+<h3 id="dotween">Does DOTween support UI Toolkit?</h3>
+<p>Partly. Since version 1.2.825 (February 2026), free DOTween has <code>VisualElement</code> shortcuts for
+move, rotate, scale, punch and shake. Its changelog lists the move, rotate and scale ones for Unity 6.3. Fades, colours and sizes need a generic
+<code>DOTween.To</code> tween. If your game already uses DOTween, that may be enough. See
+<a href="compare-primetween-litmotion.html#what-about-dotween">What about DOTween?</a></p>
+
+<h3 id="alternatives">What other UI Toolkit tween libraries are there?</h3>
+<p>PrimeTween and LitMotion both animate <code>VisualElement</code>s, and newer Asset Store packages such
+as UI Toolkit: Tween Engine and UITweenKit do too. The
+<a href="compare-primetween-litmotion.html">comparison page</a> covers them, and what each one's docs say,
+as of December 2026.</p>
 
 <h3 id="gc">Does it allocate every frame?</h3>
 <p>No. Tweens are pooled and the update loop is allocation-free; the test suite measures it. See
