@@ -8,6 +8,13 @@ description: How to do spring animation in Unity UI Toolkit: UI Toolkit has none
 <p class="lede">Unity UI Toolkit has no spring animation built in. USS transitions and the experimental
 animation API only offer fixed-duration easing curves. You can write a small spring yourself on the panel
 scheduler, or use a library: Cascade Pro adds a spring to any animation in one call.</p>
+<p><strong>Short answer, with Cascade Pro:</strong></p>
+<pre><code class="cs">using Cascade;
+
+card.Animate().ScaleTo(1f, 0f).From(0.8f).Spring(SpringPreset.Bouncy);</code></pre>
+<p><code>ScaleTo</code> takes one <code>float</code> (the uniform scale), not a <code>Vector3</code>. With
+<code>Spring()</code> the spring sets the length, so pass <code>0f</code> as the duration.
+<a href="#with-cascade-a-spring-on-any-verb-pro">More on it below</a>, after the version without a library.</p>
 <p>A spring moves an element toward its target like a physical object: it speeds up, can overshoot, and
 settles. Its length comes from its stiffness rather than a fixed duration. The real reason to use one is
 interruption. When a new target arrives halfway, a spring keeps its current speed and turns toward the new
