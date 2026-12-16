@@ -2,7 +2,7 @@ order: 10
 group: Guides
 label: Cascade vs PrimeTween vs LitMotion
 title: Best animation library for Unity UI Toolkit: Cascade vs PrimeTween vs LitMotion
-description: An honest comparison of three tween libraries for Unity UI Toolkit VisualElements: what each one animates, the same code in all three, springs, sequencing, lifecycle and price, when to pick which, and what DOTween's new UI Toolkit shortcuts cover.
+description: An honest comparison of three tween libraries for Unity UI Toolkit VisualElements: what each one animates, the same code in all three, springs, sequencing, lifecycle and price, when to pick which, and what DOTween's UI Toolkit shortcuts, Unity 6.7's UI Animation Clips and other UI Toolkit tween assets cover.
 ---
 <h1>Cascade vs PrimeTween vs LitMotion for UI Toolkit</h1>
 <p class="lede">If you search for a way to animate Unity UI Toolkit, three libraries come up: PrimeTween,
@@ -24,6 +24,8 @@ the Job System) or PrimeTween. In my UI Toolkit benchmark below, LitMotion was t
 lists, interruptible buttons, springs): Cascade was written for exactly that.</li>
 <li><strong>You write most of your UI code with an AI assistant:</strong> Cascade is the only one of the
 three with official assistant support. See <a href="#ai-coding-assistants">AI coding assistants</a>.</li>
+<li><strong>You want designers to keyframe UI motion in the Animation window:</strong> on Unity 6.7, try
+Unity's built-in UI Animation Clips first. See <a href="#what-about-unity-ui-animation-clips">What about Unity UI Animation Clips?</a></li>
 <li><strong>You're on Unity 2022 or older:</strong> Cascade needs Unity 6, so pick PrimeTween or LitMotion.</li>
 </ul>
 
@@ -316,7 +318,9 @@ UI, where tens of elements move at once, the difference doesn't matter: all thre
 1.2.825) it has UI Toolkit shortcuts too. Its documentation lists these for a <code>VisualElement</code>:
 <code>DOMove</code>, <code>DOMoveX/Y/Z</code>, <code>DORotate</code>, <code>DOScale</code>,
 <code>DOPunch</code> and <code>DOShake</code>. Its changelog says the move, scale and rotate shortcuts are
-for Unity 6.3.</p>
+for Unity 6.3. Both changelog entries are in the free DOTween release notes, and the docs don't mark the
+section Pro only, so they're part of the free version. They're released, not marked beta. The latest
+version as of December 2026, 1.3.045 (October 2026), adds nothing more for UI Toolkit.</p>
 <ul>
 <li><strong>Covered:</strong> moving, scaling, rotating, punching and shaking an element, with DOTween's
 usual sequences, callbacks and easing.</li>
@@ -329,7 +333,51 @@ when an element leaves the panel.</li>
 <p>So if your game already uses DOTween, its shortcuts now cover the basic transform moves on UI Toolkit
 in Unity 6.3 and later. For anything beyond that, or on Unity 6.0 to 6.2, you'd write custom tweens. I
 haven't tested DOTween in the same project as the other three, so it isn't in the tables above. This
-section comes from its documentation and changelog, checked November 2026.</p>
+section comes from its documentation and changelog, checked December 2026.</p>
+
+<h2>What about Unity UI Animation Clips?</h2>
+<p>Unity now has keyframed animation for UI Toolkit built in. You record a UI Animation Clip in the
+Animation window, the same way you animate a GameObject, and play it on an element with USS. Unity says
+it was experimental in Unity 6.6 and is released and supported in Unity 6.7. As of December 2026, the
+Unity 6.7 manual is labelled beta.</p>
+<pre><code class="css">.menu-button:hover {
+    animation-name: url("MenuButtonHover.asset");
+    animation-iteration-count: infinite;
+}</code></pre>
+<ul>
+<li><strong>What it does well:</strong> you keyframe element properties such as position offsets and
+opacity in the Animation window and preview them in context. One clip can animate UI elements and
+GameObjects together. In USS you choose the clip, duration, delay, repeat count, direction, and pause
+or play, CSS style. You can set the same properties from C#.</li>
+<li><strong>How it starts and stops:</strong> a clip plays while its element's <code>animation-name</code>
+includes it, for example while a <code>:hover</code> rule matches, and stops when it no longer does.
+Several clips can run on one element, each with its own delay.</li>
+<li><strong>Not described in the pages I read:</strong> a C# call that plays a clip and returns a handle,
+a completion callback, springs, or a stagger helper.</li>
+</ul>
+<p>If you're on Unity 6.7 and your motion is designed by hand on a timeline, start with the built-in
+clips: no package to add. Cascade is for motion you write in C#. It starts from the value the element
+has right now, so a tween can be interrupted and retargeted. It runs steps in order with
+<code>Then()</code> and <code>At(seconds)</code>, and you can <code>await</code> the end or use
+<code>OnComplete</code>. It cancels when the element leaves the panel and follows one reduced motion
+setting. Pro adds springs that keep their speed when interrupted, <code>Stagger</code> for lists and
+<code>Show</code>/<code>Hide</code> transitions. It also works on Unity 6.0 to 6.6. This section comes from
+Unity's 6.7 manual, its <code>UIAnimationClip</code> script reference and Unity's "State of UI Toolkit in
+Unity 6.7" post, checked December 2026.</p>
+
+<h2>Other UI Toolkit tween assets</h2>
+<p>A search for "ui toolkit tween" on the Asset Store also finds these. I haven't installed or tested any
+of them, so this is only what their store pages and docs say, as of December 2026.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Asset</th><th>Price</th><th>Targets</th><th>What its page says</th></tr></thead>
+<tbody>
+<tr><td>UI Toolkit: Tween Engine (KrookedLilly)</td><td>$20</td><td>UI Toolkit</td><td>version 1.0.2, June 2026, made with Unity 6000.3. The store description was empty when I checked; its tags mention easing, sequences, stagger, presets, a fluent API and zero allocation.</td></tr>
+<tr><td>UITweenKit (WasTabon)</td><td>free</td><td>UI Toolkit</td><td>version 1.0, September 2026. Its GitHub README lists <code>Tween</code> shortcuts on every <code>VisualElement</code> (opacity, position, scale, rotation, size, colours, margins, borders, any value by getter and setter), shake, punch, pop, slide-in, pulse, typewriter text, sequences, pooled tweens, and a visual clip editor with a player component.</td></tr>
+<tr><td>TweenForge (Indie World)</td><td>free</td><td>not stated</td><td>version 1.0, October 2026. The store page says it needs DOTween. The description was empty when I checked, and its tags mention uGUI and TextMeshPro, not UI Toolkit.</td></tr>
+</tbody></table></div>
+<p>If one of these fits your project, try it next to Cascade Lite, which is free too. The differences
+I can speak to are Cascade's own: the lifecycle, interruption, reduced motion and AI assistant support
+described above.</p>
 
 <h2>Where Cascade is the weaker choice</h2>
 <ul>
@@ -364,5 +412,12 @@ benchmarks) and the 1.5.2 package source.</li>
 <code>LitMotionUIToolkitExtensions.cs</code>) and <a href="https://annulusgames.github.io/LitMotion/">its docs</a>.</li>
 <li>DOTween: <a href="https://dotween.demigiant.com/documentation.php">documentation</a> (Unity UI Toolkit shortcuts) and
 <a href="https://dotween.demigiant.com/download.php">changelog</a> (v1.2.815, v1.2.825).</li>
+<li>Unity UI Animation Clips: the 6.7 manual pages <a href="https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-support-for-runtime-ui/animate-ui/animate-standalone-ui">Create reusable UI animations</a>
+and <a href="https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/uss-animation">USS animation</a>,
+the <a href="https://docs.unity.com/en-us/engine/current/script-reference/unityengine/uielements/uianimationclip">UIAnimationClip</a> reference, and
+<a href="https://discussions.unity.com/t/state-of-ui-toolkit-in-unity-6-7/1736756">State of UI Toolkit in Unity 6.7</a>.</li>
+<li>Asset Store pages: <a href="https://assetstore.unity.com/packages/tools/utilities/ui-toolkit-tween-engine-365906">UI Toolkit: Tween Engine</a>,
+<a href="https://assetstore.unity.com/packages/tools/gui/uitweenkit-394964">UITweenKit</a> (and its <a href="https://github.com/WasTabon/UIToolkit">GitHub README</a>),
+<a href="https://assetstore.unity.com/packages/tools/gui/tweenforge-402038">TweenForge</a>.</li>
 <li>Cascade: <a href="index.html">these docs</a> and the <a href="api.html">API reference</a>.</li>
 </ul>
