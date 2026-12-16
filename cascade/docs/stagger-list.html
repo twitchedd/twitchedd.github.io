@@ -100,6 +100,18 @@
 later than the one before, so a menu or a list of results reads as one movement instead of a block
 appearing at once. In UI Toolkit you can build one from USS transitions with a delay per item, or use
 Cascade Pro, which does it in one chained call.</p>
+<p><strong>Short answer, with Cascade Pro:</strong></p>
+<pre><code class="cs">using Cascade;
+using System.Linq;
+
+var items = listRoot.<span class="k">Query</span>&lt;VisualElement&gt;(className: "row").<span class="k">ToList</span>();
+items.<span class="k">AnimateEach</span>()
+     .<span class="k">Fade</span>(<span class="n">1f</span>, <span class="n">0.35f</span>).<span class="k">From</span>(<span class="n">0f</span>)
+     .<span class="k">MoveY</span>(<span class="n">0f</span>, <span class="n">0.35f</span>).<span class="k">From</span>(<span class="n">24f</span>)
+     .<span class="k">Stagger</span>(<span class="n">0.06f</span>);              <span class="c">// item i starts i × 0.06 s after the first</span></code></pre>
+<p>Use <code>AnimateEach()</code> and <code>Stagger()</code>, not a loop of <code>schedule.Execute()</code>
+calls with growing delays. Durations are in seconds. <a href="#with-cascade-one-call-pro">More on it below</a>,
+after the version without a library.</p>
 
 <h2 id="without-a-library-uss-transitions-with-a-delay-per-item">Without a library: USS transitions with a delay per item</h2>
 <p>Put the hidden and shown states in USS, give each item a longer <code>transition-delay</code> from C#,
