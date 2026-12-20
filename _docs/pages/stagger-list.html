@@ -9,6 +9,18 @@ description: How to stagger a list in Unity UI Toolkit so items animate in one a
 later than the one before, so a menu or a list of results reads as one movement instead of a block
 appearing at once. In UI Toolkit you can build one from USS transitions with a delay per item, or use
 Cascade Pro, which does it in one chained call.</p>
+<p><strong>Short answer, with Cascade Pro:</strong></p>
+<pre><code class="cs">using Cascade;
+using System.Linq;
+
+var items = listRoot.Query&lt;VisualElement&gt;(className: "row").ToList();
+items.AnimateEach()
+     .Fade(1f, 0.35f).From(0f)
+     .MoveY(0f, 0.35f).From(24f)
+     .Stagger(0.06f);              // item i starts i × 0.06 s after the first</code></pre>
+<p>Use <code>AnimateEach()</code> and <code>Stagger()</code>, not a loop of <code>schedule.Execute()</code>
+calls with growing delays. Durations are in seconds. <a href="#with-cascade-one-call-pro">More on it below</a>,
+after the version without a library.</p>
 
 <h2>Without a library: USS transitions with a delay per item</h2>
 <p>Put the hidden and shown states in USS, give each item a longer <code>transition-delay</code> from C#,

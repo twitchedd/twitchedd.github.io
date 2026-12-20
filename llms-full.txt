@@ -311,6 +311,16 @@ Source: https://twitchedd.github.io/cascade/docs/spring-animation.html
 
 Unity UI Toolkit has no spring animation built in. USS transitions and the experimental animation API only offer fixed-duration easing curves. You can write a small spring yourself on the panel scheduler, or use a library: Cascade Pro adds a spring to any animation in one call.
 
+**Short answer, with Cascade Pro:**
+
+```csharp
+using Cascade;
+
+card.Animate().ScaleTo(1f, 0f).From(0.8f).Spring(SpringPreset.Bouncy);
+```
+
+`ScaleTo` takes one `float` (the uniform scale), not a `Vector3`. With `Spring()` the spring sets the length, so pass `0f` as the duration. [More on it below](#with-cascade-a-spring-on-any-verb-pro), after the version without a library.
+
 A spring moves an element toward its target like a physical object: it speeds up, can overshoot, and settles. Its length comes from its stiffness rather than a fixed duration. The real reason to use one is interruption. When a new target arrives halfway, a spring keeps its current speed and turns toward the new target. An eased tween has to start again from zero speed, which shows as a hitch. Anything the player can click rapidly, drag or toggle looks better on a spring.
 
 ## Without a library: a spring on the scheduler
@@ -428,6 +438,21 @@ A spring step ends when the spring has settled, then the next step starts.
 Source: https://twitchedd.github.io/cascade/docs/stagger-list.html
 
 A stagger plays the same animation on each item of a list, each one starting a little later than the one before, so a menu or a list of results reads as one movement instead of a block appearing at once. In UI Toolkit you can build one from USS transitions with a delay per item, or use Cascade Pro, which does it in one chained call.
+
+**Short answer, with Cascade Pro:**
+
+```csharp
+using Cascade;
+using System.Linq;
+
+var items = listRoot.Query<VisualElement>(className: "row").ToList();
+items.AnimateEach()
+     .Fade(1f, 0.35f).From(0f)
+     .MoveY(0f, 0.35f).From(24f)
+     .Stagger(0.06f);              // item i starts i × 0.06 s after the first
+```
+
+Use `AnimateEach()` and `Stagger()`, not a loop of `schedule.Execute()` calls with growing delays. Durations are in seconds. [More on it below](#with-cascade-one-call-pro), after the version without a library.
 
 ## Without a library: USS transitions with a delay per item
 
