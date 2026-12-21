@@ -9,6 +9,7 @@ https://twitchedd.github.io/cascade/docs/recipes.html
 https://twitchedd.github.io/cascade/docs/no-code.html
 https://twitchedd.github.io/cascade/docs/effects.html
 https://twitchedd.github.io/cascade/docs/framer-motion.html
+https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html
 https://twitchedd.github.io/cascade/docs/compare-primetween-litmotion.html
 https://twitchedd.github.io/cascade/docs/performance.html
 https://twitchedd.github.io/cascade/docs/ai-and-skill.html

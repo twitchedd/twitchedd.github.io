@@ -60,6 +60,7 @@ Get Cascade Lite (free) Get Cascade Pro Cascade Lite on GitHub
 - [**No-code: UI Animator**](https://twitchedd.github.io/cascade/docs/no-code.html): add motion from the Inspector, with live preview.
 - [**Shadow, glow and filters**](https://twitchedd.github.io/cascade/docs/effects.html): drop shadows and glows, animated blur and tint.
 - [**Coming from Framer Motion**](https://twitchedd.github.io/cascade/docs/framer-motion.html): every concept mapped.
+- [**UI Animation Clips vs Cascade**](https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html): Unity 6.7's keyframed clips or code-driven tweens, and how to use both.
 - [**Performance and lifecycle**](https://twitchedd.github.io/cascade/docs/performance.html): what runs each frame, what it costs, and when animations stop.
 - [**AI assistants and the agent skill**](https://twitchedd.github.io/cascade/docs/ai-and-skill.html): let your coding assistant write Cascade code.
 
@@ -954,6 +955,175 @@ button.Animate()
 
 ---
 
+# Unity 6.7 UI Animation Clips vs Cascade: animating UI Toolkit, when to use which
+Source: https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html
+
+Use Unity's UI Animation Clips for motion a designer keyframes on a timeline: an intro, a looping idle, a hover effect that plays the same way every time. Use Cascade, the Unity UI Toolkit animation library, for motion your code and the player's input drive: animations that get interrupted and retargeted, springs, staggered lists, enter and exit with `display` handled for you, and hover and press feedback. Many projects can use both: clips for the authored moments, Cascade for the reactive ones.
+
+**Disclosure:** I make Cascade. Everything this page says about UI Animation Clips comes from Unity's Unity 6.7 manual and Unity's "State of UI Toolkit in Unity 6.7" post (links in [Sources](#sources)), checked December 2026. I haven't measured clips against Cascade, so this page compares what each one does, not speed. If something here is wrong or out of date, tell me and I'll fix it.
+
+## What UI Animation Clips are
+
+Unity 6.7 lets you animate `VisualElement` properties, such as position, size, colour, opacity and filters, in the Animation window, the same window you use for GameObjects, with previews in context. Unity's post says this was experimental in 6.6 and is released and supported in 6.7, and as of December 2026 Unity's docs list 6.7 as the current LTS. The manual describes two ways to do it, and they make different assets:
+
+- **UI animation alongside GameObjects** (an `AnimationClip`, `.anim`). One clip can animate UI elements and GameObjects together, played by an Animator through the Panel Renderer component. You get Animator Controllers, state machines, layers, blending and Timeline. Unity says it's the only way to sync sound effects with UI animation.
+- **Standalone UI animation** (a `UIAnimationClip`, `.asset`). It works like CSS animation: you assign the clip as a style value, on an element or through a USS selector, so many elements can share one clip. Playback is set with USS properties.
+
+```css
+/* From Unity's manual: a clip that plays, and repeats, while a button is hovered */
+.menu-button:hover {
+    animation-name: url("MenuButtonHover.asset");
+    animation-iteration-count: infinite;
+}
+```
+
+The USS properties are `animation-name`, `animation-duration`, `animation-delay`, `animation-iteration-count`, `animation-direction`, `animation-play-state` and the `animation` shorthand. A standalone clip starts when the element's `animation-name` includes it and stops when it no longer does, for example when a `:hover` rule stops matching or a class is removed. Several clips can run on one element.
+
+### Limits Unity documents
+
+- **No value blending for standalone clips.** If two clips animate the same property on the same element, the value comes from whichever clip the stylesheet applies last.
+- **Standalone clips don't work with the Animator or Timeline.** A `UIAnimationClip` can't go in an Animator Controller, and an `AnimationClip` can't be a style value. If you need blending, state machines or Timeline, use the GameObject method.
+- **A running clip turns off transitions on the properties it animates.** While it plays, it controls those properties and USS transitions on them have no effect. When it stops, the properties go back to their other style values, with a transition if one is set.
+- **No completion event in the pages I read.** The USS animation page and the `UIAnimationClip` reference don't describe a callback or event for when a clip ends.
+- **Released in Unity 6.7.** Unity's post says the feature was experimental in 6.6.
+
+## When to use which
+
+| You want to | UI Animation Clips | Cascade |
+|---|---|---|
+| Let a designer keyframe motion and preview it in the editor | **Yes**, that's what they're for | In code. Pro's UI Animator component adds Inspector editing with an edit-mode preview, but no keyframe timeline |
+| Animate UI and GameObjects in one clip, or use Timeline | **Yes** (GameObject method) | No, Cascade animates UI Toolkit only |
+| Sync sound effects to UI motion | **Yes** (GameObject method) | From code, with `OnComplete`, `await` or `At(seconds)` |
+| Loop an idle or hover effect from USS | **Yes** | Yes, from C# (`Loop`) |
+| Animate to a value only known at runtime (health, score, a dragged position) | Not described: a clip plays recorded keyframes | **Yes**: every verb takes a target value (Lite) |
+| Interrupt and retarget mid-move (a drawer reopened while closing) | Not described | **Yes**: a new tween continues from the current value (Lite); springs keep their speed (Pro) |
+| Run code when the animation ends | No event in the pages I read | **Yes**: `OnComplete`, `OnSettled`, `await` (Lite) |
+| Stagger a list | A delay per element or class in USS | **Yes**: `AnimateEach().Stagger()` (Pro) |
+| Show and hide with `display` handled | Not described | **Yes**: `Show` and `Hide` (Pro) |
+| Hover and press feedback that survives fast input | Yes for hover through `:hover`; a clip restarts from the start each time it begins | **Yes**: `OnHover`, `OnPress` continue from the current value (Pro) |
+| Stop cleanly when an element leaves the panel | Not described | **Yes** (Lite) |
+| A reduced motion setting | Not described | **Yes**: `MotionSettings` (Lite) |
+| Unity 6.0 to 6.6 | No: released in 6.7, experimental in 6.6 | **Yes**, Unity 6000.0 and later |
+| No extra package | **Yes**, built in | No, but Lite is free and MIT |
+
+"Not described" means Unity's pages that I read don't cover it. It doesn't mean it's impossible; you might build it yourself on top of clips and USS.
+
+## Code examples
+
+### A value from the game, retargeted mid-move Lite
+
+```csharp
+using Cascade;
+using UnityEngine.UIElements;
+
+// Called whenever the player takes damage. If a second hit lands mid-animation,
+// the new Width tween replaces the old one and starts from the current width.
+void OnHealthChanged(VisualElement healthFill, float percent)
+{
+    healthFill.Animate().Width(percent * 3f, 0.25f).Ease(Ease.OutCubic);   // 300 px at full health
+}
+```
+
+A keyframed clip would need one recorded clip per possible value. Here the target comes from the game.
+
+### Wait for an animation, then run code Lite
+
+```csharp
+using Cascade;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+async Awaitable ShowResults(VisualElement panel, Label score, int points)
+{
+    // Fade in while sliding up 24 px; entrances state their start value with From().
+    bool shown = await panel.Animate()
+        .Fade(1f, 0.3f).From(0f)
+        .MoveY(0f, 0.3f).From(24f).Ease(Ease.OutCubic);
+    if (!shown) return;   // false: cancelled, replaced, or the panel left the screen
+
+    score.Animate().Value(0f, points, 1f, v => score.text = Mathf.RoundToInt(v).ToString());
+}
+```
+
+### Enter and exit, springs, stagger, hover and press Pro
+
+```csharp
+using Cascade;
+using UnityEngine.UIElements;
+
+// Show sets display: flex, then animates in. Hide animates out, then sets display: none.
+settings.Show(Transition.SlideFade(Edge.Bottom, 0.3f));
+settings.Hide(Transition.Fade(0.2f));
+
+// A spring that keeps its speed when the target changes mid-move.
+drawer.Animate().MoveX(open ? 0f : -320f, 0f).Spring(SpringPreset.Snappy);
+
+// Rows come in one after another, 0.05 s apart.
+var rows = list.Query<VisualElement>(className: "row").ToList();
+rows.AnimateEach().Fade(1f, 0.3f).From(0f).MoveY(0f, 0.3f).From(16f).Stagger(0.05f);
+
+// Hover and press that continue from wherever the button is, however fast the pointer moves.
+playButton.OnHover().ScaleTo(1.05f, 0.15f);
+playButton.OnPress().ScaleTo(0.96f, 0.08f);
+```
+
+Durations in Cascade are always in seconds. See [transitions](https://twitchedd.github.io/cascade/docs/transitions.html), [springs](https://twitchedd.github.io/cascade/docs/spring-animation.html) and [stagger](https://twitchedd.github.io/cascade/docs/stagger-list.html) for more.
+
+## Use both together
+
+Clips and Cascade solve different parts of a UI, so they fit in one project. A simple split: the designer owns the looping, authored motion as clips in USS, and code owns the motion that reacts to the game.
+
+```css
+/* USS: the designer's idle shimmer on the logo, keyframed in the Animation window */
+.logo {
+    animation: url("LogoIdle.asset") infinite;
+}
+```
+
+```csharp
+// C#: the menu that contains the logo comes in when the game is ready.
+menu.Animate().Fade(1f, 0.35f).From(0f).MoveY(0f, 0.35f).From(24f).Ease(Ease.OutCubic);   // Lite
+// or, with Pro, including display handling:
+menu.Show(Transition.SlideFade(Edge.Bottom, 0.35f));
+```
+
+Keep the two on different properties or different elements, as above: the clip animates the logo, Cascade moves the menu around it. Unity says a running clip takes over the properties it animates, and I haven't tested what happens when a clip and a Cascade tween write the same property on the same element, so don't rely on either one winning.
+
+## FAQ
+
+### Do UI Animation Clips replace tween libraries for UI Toolkit?
+
+For authored motion, often yes: if your motion is designed by hand on a timeline and you're on Unity 6.7, start with the built-in clips, with no package to add. A tween library still helps when the target value comes from code, when animations get interrupted, or when you want callbacks, springs or a stagger helper.
+
+### Can I start a UI Animation Clip from C#?
+
+Unity's manual says you can set the animation properties from C# scripts as well as in USS, and the `UIAnimationClip` reference says a clip can be assigned through the style API. Playback is still driven by those style values: the clip plays while the element's animation name includes it.
+
+### Does Cascade work in Unity 6.7?
+
+Yes. Cascade runs on Unity 6000.0 and later, including 6.7. It doesn't use the clip system; it writes the element's inline styles from C#.
+
+### Which parts of Cascade are free?
+
+Cascade Lite (free, MIT) has the tweens, easing, sequences (`Then`, `At`), `await`, loops, juice like `Shake` and `Punch`, and reduced motion. Cascade Pro adds springs, `AnimateEach` stagger, `Show`/`Hide` transitions, hover and press interactions, named states (variants), presets and the rest of the juice set. See [Lite and Pro](https://twitchedd.github.io/cascade/docs/index.html#lite-and-pro).
+
+### How does Cascade compare to PrimeTween, LitMotion and DOTween?
+
+See [Cascade vs PrimeTween vs LitMotion](https://twitchedd.github.io/cascade/docs/compare-primetween-litmotion.html).
+
+Get Cascade Lite (free) Get Cascade Pro Cascade Lite on GitHub
+
+## Sources
+
+- Unity 6.7 manual: [Introduction to UI animation](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-support-for-runtime-ui/animate-ui/introduction-to-ui-animation) (the two methods, the comparison table, no value blending, transitions while a clip runs).
+- Unity 6.7 manual: [Create reusable UI animations](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-support-for-runtime-ui/animate-ui/animate-standalone-ui) (the `.menu-button:hover` example).
+- Unity 6.7 manual: [USS animation](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/properties/uss-animation) (the properties, when a clip starts and stops).
+- Script reference: [UIAnimationClip](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/uielements/uianimationclip).
+- Unity Discussions: [State of UI Toolkit in Unity 6.7](https://discussions.unity.com/t/state-of-ui-toolkit-in-unity-6-7/1736756) (September 2026: keyframed animation and mixed UI and GameObject clips, experimental in 6.6, released in 6.7).
+- Cascade: [these docs](https://twitchedd.github.io/cascade/docs/index.html) and the [API reference](https://twitchedd.github.io/cascade/docs/api.html).
+
+---
+
 # Best animation library for Unity UI Toolkit: Cascade vs PrimeTween vs LitMotion
 Source: https://twitchedd.github.io/cascade/docs/compare-primetween-litmotion.html
 
@@ -967,7 +1137,7 @@ If you search for a way to animate Unity UI Toolkit, three libraries come up: Pr
 - **You need the fastest possible tweens for thousands of objects:** LitMotion (Burst and the Job System) or PrimeTween. In my UI Toolkit benchmark below, LitMotion was the fastest, Cascade second and PrimeTween third.
 - **Your UI is built in UI Toolkit and has a lot of motion** (screens that come and go, lists, interruptible buttons, springs): Cascade was written for exactly that.
 - **You write most of your UI code with an AI assistant:** Cascade is the only one of the three with official assistant support. See [AI coding assistants](#ai-coding-assistants).
-- **You want designers to keyframe UI motion in the Animation window:** on Unity 6.7, try Unity's built-in UI Animation Clips first. See [What about Unity UI Animation Clips?](#what-about-unity-ui-animation-clips)
+- **You want designers to keyframe UI motion in the Animation window:** on Unity 6.7, try Unity's built-in UI Animation Clips first. See [What about Unity UI Animation Clips?](#what-about-unity-ui-animation-clips) and [UI Animation Clips vs Cascade](https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html).
 - **You're on Unity 2022 or older:** Cascade needs Unity 6, so pick PrimeTween or LitMotion.
 
 ## At a glance
@@ -1297,7 +1467,7 @@ So if your game already uses DOTween, its shortcuts now cover the basic transfor
 
 ## What about Unity UI Animation Clips?
 
-Unity now has keyframed animation for UI Toolkit built in. You record a UI Animation Clip in the Animation window, the same way you animate a GameObject, and play it on an element with USS. Unity says it was experimental in Unity 6.6 and is released and supported in Unity 6.7. As of December 2026, the Unity 6.7 manual is labelled beta.
+Unity now has keyframed animation for UI Toolkit built in. You record a UI Animation Clip in the Animation window, the same way you animate a GameObject, and play it on an element with USS. Unity says it was experimental in Unity 6.6 and is released and supported in Unity 6.7. As of December 2026, Unity's docs list 6.7 as the current LTS.
 
 ```css
 .menu-button:hover {
@@ -1311,6 +1481,8 @@ Unity now has keyframed animation for UI Toolkit built in. You record a UI Anima
 - **Not described in the pages I read:** a C# call that plays a clip and returns a handle, a completion callback, springs, or a stagger helper.
 
 If you're on Unity 6.7 and your motion is designed by hand on a timeline, start with the built-in clips: no package to add. Cascade is for motion you write in C#. It starts from the value the element has right now, so a tween can be interrupted and retargeted. It runs steps in order with `Then()` and `At(seconds)`, and you can `await` the end or use `OnComplete`. It cancels when the element leaves the panel and follows one reduced motion setting. Pro adds springs that keep their speed when interrupted, `Stagger` for lists and `Show`/`Hide` transitions. It also works on Unity 6.0 to 6.6. This section comes from Unity's 6.7 manual, its `UIAnimationClip` script reference and Unity's "State of UI Toolkit in Unity 6.7" post, checked December 2026.
+
+For a side-by-side of when to use clips and when to use Cascade, with code, see [UI Animation Clips vs Cascade](https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html).
 
 ## Other UI Toolkit tween assets
 
@@ -3389,7 +3561,7 @@ Use them for hover colors and simple toggles. They can't run steps in order, sta
 
 ### Doesn't Unity have UI Toolkit animation built in now?
 
-Yes, from Unity 6.7 (experimental in 6.6). You keyframe UI Animation Clips in the Animation window and play them with the USS `animation-name` property. As of December 2026 the 6.7 manual is labelled beta. If you're on 6.7 and want hand-keyframed motion, use them. Cascade is for motion written in C#: sequences, `await`, cancelling when an element leaves the panel, reduced motion, and in Pro springs, stagger and transitions, on Unity 6.0 and later. See [the comparison](https://twitchedd.github.io/cascade/docs/compare-primetween-litmotion.html#what-about-unity-ui-animation-clips).
+Yes, from Unity 6.7 (experimental in 6.6). You keyframe UI Animation Clips in the Animation window and play them with the USS `animation-name` property. As of December 2026, Unity's docs list 6.7 as the current LTS. If you're on 6.7 and want hand-keyframed motion, use them. Cascade is for motion written in C#: sequences, `await`, cancelling when an element leaves the panel, reduced motion, and in Pro springs, stagger and transitions, on Unity 6.0 and later. See [UI Animation Clips vs Cascade](https://twitchedd.github.io/cascade/docs/ui-animation-clips-vs-cascade.html) for when to use which.
 
 ### Does DOTween support UI Toolkit?
 

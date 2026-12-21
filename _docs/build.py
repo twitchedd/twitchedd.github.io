@@ -10,9 +10,11 @@ highlighting (comments, numbers, method names) in the site's colors.
 Folders starting with "_" are not published by GitHub Pages, so this source stays private to the repo.
 Python 3.9+, stdlib only.
 """
+import datetime
 import html
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,10 +223,23 @@ def main():
     (OUT / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     print(f"wrote search-index.json ({len(index)} sections)")
 
+    # lastmod: keep each URL's date from the current sitemap.xml; use today for a new page or one whose
+    # source differs from the last commit. Also write the same URLs as sitemap.txt.
+    sources = [ROOT / "index.html"] + [SRC / f"{p['slug']}.html" for p in pages]
     urls = ["https://twitchedd.github.io/"] + [BASE + ("" if p["slug"] == "index" else p["file"]) for p in pages]
+    old = dict(re.findall(r"<loc>(.*?)</loc><lastmod>(.*?)</lastmod>", (ROOT / "sitemap.xml").read_text())) \
+        if (ROOT / "sitemap.xml").exists() else {}
+    today = datetime.date.today().isoformat()
+    def changed(path):
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", str(path)], cwd=ROOT,
+                                 capture_output=True).returncode == 0
+        return not tracked or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", str(path)],
+                                             cwd=ROOT).returncode != 0
+    lastmod = {u: (today if u not in old or changed(src) else old[u]) for u, src in zip(urls, sources)}
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod[u]}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    (ROOT / "sitemap.txt").write_text("\n".join(urls) + "\n")
     llms = ["# Cascade: animation library for Unity UI Toolkit", "",
             "> Cascade animates Unity UI Toolkit VisualElements (UXML/USS, UIElements) at runtime: tweens, easing, "
             "springs, stagger, enter/exit and screen transitions, hover/press/focus, named states, a no-code "
@@ -248,8 +263,9 @@ def main():
     schema = Path("/Users/or/Projects/UnityUI/com.twitched.cascade/Documentation~/cascade-sequence.schema.json")
     if schema.exists():
         (OUT / schema.name).write_text(schema.read_text())
-    (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://twitchedd.github.io/sitemap.xml\n")
-    print(f"wrote sitemap.xml, robots.txt, llms.txt, llms-full.txt ({len(chr(10).join(full)) // 1024} KB), schema")
+    (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://twitchedd.github.io/sitemap.xml\n"
+                                     "Sitemap: https://twitchedd.github.io/sitemap.txt\n")
+    print(f"wrote sitemap.xml, sitemap.txt, robots.txt, llms.txt, llms-full.txt ({len(chr(10).join(full)) // 1024} KB), schema")
 
 
 if __name__ == "__main__":
