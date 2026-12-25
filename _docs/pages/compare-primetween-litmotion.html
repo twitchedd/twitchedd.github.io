@@ -25,7 +25,7 @@ lists, interruptible buttons, springs): Cascade was written for exactly that.</l
 <li><strong>You write most of your UI code with an AI assistant:</strong> Cascade is the only one of the
 three with official assistant support. See <a href="#ai-coding-assistants">AI coding assistants</a>.</li>
 <li><strong>You want designers to keyframe UI motion in the Animation window:</strong> on Unity 6.7, try
-Unity's built-in UI Animation Clips first. See <a href="#what-about-unity-ui-animation-clips">What about Unity UI Animation Clips?</a></li>
+Unity's built-in UI Animation Clips first. See <a href="#what-about-unity-ui-animation-clips">What about Unity UI Animation Clips?</a> and <a href="ui-animation-clips-vs-cascade.html">UI Animation Clips vs Cascade</a>.</li>
 <li><strong>You're on Unity 2022 or older:</strong> Cascade needs Unity 6, so pick PrimeTween or LitMotion.</li>
 </ul>
 
@@ -338,8 +338,8 @@ section comes from its documentation and changelog, checked December 2026.</p>
 <h2>What about Unity UI Animation Clips?</h2>
 <p>Unity now has keyframed animation for UI Toolkit built in. You record a UI Animation Clip in the
 Animation window, the same way you animate a GameObject, and play it on an element with USS. Unity says
-it was experimental in Unity 6.6 and is released and supported in Unity 6.7. As of December 2026, the
-Unity 6.7 manual is labelled beta.</p>
+it was experimental in Unity 6.6 and is released and supported in Unity 6.7. As of December 2026,
+Unity's docs list 6.7 as the current LTS.</p>
 <pre><code class="css">.menu-button:hover {
     animation-name: url("MenuButtonHover.asset");
     animation-iteration-count: infinite;
@@ -364,6 +364,8 @@ setting. Pro adds springs that keep their speed when interrupted, <code>Stagger<
 <code>Show</code>/<code>Hide</code> transitions. It also works on Unity 6.0 to 6.6. This section comes from
 Unity's 6.7 manual, its <code>UIAnimationClip</code> script reference and Unity's "State of UI Toolkit in
 Unity 6.7" post, checked December 2026.</p>
+<p>For a side-by-side of when to use clips and when to use Cascade, with code, see
+<a href="ui-animation-clips-vs-cascade.html">UI Animation Clips vs Cascade</a>.</p>
 
 <h2>Other UI Toolkit tween assets</h2>
 <p>A search for "ui toolkit tween" on the Asset Store also finds these. I haven't installed or tested any
